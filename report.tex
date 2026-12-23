@@ -1,0 +1,229 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.4pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=1.4em}
+\pagestyle{plain}
+\begin{document}
+
+% ----------------------------------------------------------------------
+% Cover page: follows the sample report's LaTeX / Latin Modern layout.
+% ----------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.65cm}
+{\Large Advanced Machine Learning\par}
+\vspace{0.18cm}
+{\normalsize ESSEC $\times$ CentraleSup\'elec\par}
+\vspace{1.7cm}
+\noindent\rule{\textwidth}{0.7pt}\par
+\vspace{0.25cm}
+{\LARGE\bfseries A Reproducible Pipeline for\par}
+\vspace{0.08cm}
+{\LARGE\bfseries Galaxy Population Discovery\par}
+\vspace{0.18cm}
+{\large Reliability assessment on the Corona Borealis survey\par}
+\vspace{0.25cm}
+\noindent\rule{\textwidth}{0.7pt}\par
+\vspace{1.15cm}
+{\Large\bfseries Akshat Bhardwaj\par}
+\vspace{0.16cm}
+{\normalsize MSc in Data Sciences \& Business Analytics\par}
+\vspace{0.82cm}
+\begin{minipage}{0.91\textwidth}
+\small
+\noindent\textbf{Abstract.} Unsupervised learning can always partition a catalogue, but a fitted partition is not necessarily a reliable description of the underlying galaxy population. This project builds a reproducible decision-support pipeline for the 83-object unfilled Corona Borealis survey. Gaussian mixture models (GMMs) analyse the 82-velocity Roeder subset, while HDBSCAN explores sky and approximate redshift-space representations. The six-component GMM has the lowest baseline BIC (440.10), but its advantage over three components is only 2.12 points and three components have effective support of roughly two or three galaxies. Across 50 measurement-error perturbations with a matched 30-start EM budget, six components are selected in 50\% of runs and three in 36\%. Covariance regularisation and catalogue provenance also change the preferred order. Sky-only clustering closely follows survey-field labels, exposing a sampling-design effect. The deliverable is therefore a reliability-assessment tool for candidate statistical groupings, not a classifier of gravitationally bound clusters.
+
+\vspace{0.18cm}
+{\color{red!75!black}\noindent\textbf{AI disclosure:} Research and coding: AI-assisted source discovery, reference verification, implementation and debugging. Analysis: AI-assisted diagnostic checks and interpretation. Report: AI-assisted drafting, formatting and paraphrasing. The student reviewed the notebook, data and results and takes responsibility for the final methodology, interpretations and conclusions.\par}
+\end{minipage}
+\vfill
+{\normalsize\bfseries Project artefacts\par}
+\vspace{0.12cm}
+{\ttfamily Galaxy\_Population\_Reliability.ipynb\par}
+{\ttfamily Galaxy\_Explorer.html\par}
+\vfill
+{\normalsize Academic Year 2026--2027\par}
+\vspace*{0.35cm}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+% ----------------------------------------------------------------------
+% Page 1 of main report
+% ----------------------------------------------------------------------
+\section{Introduction}
+
+Redshift surveys provide a way to study large-scale structure through the distribution of galaxy velocities. Multimodality in a velocity sample can be consistent with several populations along the line of sight, but the apparent number of modes depends on density estimation, sample size and observational design. In the Corona Borealis example, Roeder [2] showed that plausible density estimates can contain between three and seven modes. A clustering algorithm that returns a partition is therefore only a starting point: the analyst also needs evidence about how sensitive that partition is.
+
+The applied question is: \textbf{Can an unsupervised-learning pipeline produce useful candidate galaxy populations from a small, noisy and non-uniformly sampled survey, and how do those candidates change under plausible perturbations and feature representations?} The intended user is an analyst exploring a documented catalogue. The system returns candidate assignments, confidence scores and diagnostics that help decide whether a result merits further investigation.
+
+\section{Data and evaluation}
+
+The input is the 83-galaxy unfilled survey reported by Postman, Huchra and Geller [1]. The primary velocity analysis uses the 82-object subset discussed by Roeder [2] and distributed in the MASS \texttt{galaxies} dataset [3]. The remaining observation is retained in the full catalogue but excluded from the primary fit. The supplied catalogue contains sky coordinates, heliocentric velocities, quoted velocity errors and six survey-field identifiers.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Input catalogue audit.}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value\\
+\midrule
+Full catalogue rows & 83\\
+Primary Roeder velocity subset & 82\\
+Survey fields & 6\\
+Velocity range & 5,607--34,279 km s$^{-1}$\\
+Quoted velocity-error range & 24--82 km s$^{-1}$\\
+Missing values in required columns & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The documented 26,690/26,960 km s$^{-1}$ transcription discrepancy is retained as a provenance sensitivity check rather than silently corrected. The sample is small, its sky coverage is split across separated fields, and no verified physical-membership labels are available. Survey-field identifiers describe observation design, not scientific ground truth. These constraints shape both the evaluation and the claims made from the models.
+
+% ----------------------------------------------------------------------
+% Page 2 of main report
+% ----------------------------------------------------------------------
+\clearpage
+\section{Methods}
+
+\subsection{Validation and feature views}
+
+The notebook validates required columns, unique identifiers, missing and non-positive velocities or errors, boolean subset flags and sexagesimal coordinate formats. It records the input checksum, software versions, seed and modelling configuration. The 1D velocity analysis is primary. A 2D sky-coordinate view is used as a sampling-design control. An exploratory 3D redshift-space view converts B1950 angles and the low-redshift proxy $z\approx v/c$ into Cartesian coordinates using a flat $\Lambda$CDM approximation ($H_0=70$ km s$^{-1}$ Mpc$^{-1}$, $\Omega_m=0.30$). These are redshift-space proxies, not true real-space positions; peculiar velocities and heliocentric-frame effects are not corrected.
+
+\subsection{Velocity-space mixture modelling}
+
+Velocities are expressed in units of 1,000 km s$^{-1}$. Full-covariance one-dimensional Gaussian mixture models are fitted by expectation-maximisation (EM) for $K=1,\ldots,7$, using K-means++ initialisation, 30 starts, random seed 42 and a covariance floor of $10^{-6}$. The information criteria are
+\[
+ \mathrm{AIC}=-2\ell+2p,\qquad
+ \mathrm{BIC}=-2\ell+p\log n,
+\]
+where $\ell$ is the maximised log-likelihood, $p$ the number of fitted parameters and $n$ the sample size. Lower values are preferred, but a small BIC difference is not treated as decisive evidence for a unique model order. Component weights, means, standard deviations and approximate effective support counts are retained to expose very small components.
+
+\subsection{Reliability experiments}
+
+For each of 50 perturbations, every measured velocity is independently sampled as
+\[
+ v_i^{(b)}\sim\mathcal{N}(v_i,\sigma_i^2),
+\]
+using its quoted error $\sigma_i$. The complete $K=1,\ldots,7$ grid is refitted with the same 30 EM initialisations as the baseline. All 350 perturbed candidate fits converged within the 100-iteration cap. The selected order is recorded for each draw. Assignment stability is assessed separately with the adjusted Rand index (ARI) for baseline $K=3$ and $K=6$ partitions. These selection frequencies are empirical sensitivity results, not posterior probabilities; ARI measures agreement between partitions, not their physical correctness.
+
+A covariance-floor sweep uses equivalent scales of 1, 10, 25, 40, 50, 80 and 100 km s$^{-1}$. A provenance check compares the Roeder-82 subset, the full 83-row catalogue and the documented alternate-value variant. These are sensitivity analyses, not a formal heteroscedastic measurement-error likelihood.
+
+\subsection{Spatial sampling control}
+
+HDBSCAN is swept over six minimum-cluster-size values (4, 5, 6, 8, 10 and 12) and three minimum-sample values (2, 3 and 5), separately for the 2D sky and approximate 3D redshift-space representations. The adjusted mutual information (AMI) with survey-field labels is reported as a diagnostic of alignment with the observation footprint. High agreement is a warning that spatial clustering may reproduce survey design; it is not evidence that the field labels are physical galaxy classes.
+
+% ----------------------------------------------------------------------
+% Page 3 of main report
+% ----------------------------------------------------------------------
+\clearpage
+\section{Baseline results}
+
+The six-component 1D GMM attains the lowest baseline BIC (440.10). The three-component model is the runner-up at 442.22, a difference of only 2.12. This is a modest preference rather than a decisive separation. Three of the six fitted components have weights below 5\%, with approximate effective support of 3, 2 and 2 observations. The two smallest components are particularly narrow (standard deviations of approximately 43 and 18 km s$^{-1}$), so the extra mixture complexity may partly describe a handful of observations rather than well-supported populations.
+
+\begin{table}[H]
+\centering
+\small
+\caption{1D GMM model selection on the 82-velocity subset.}
+\begin{tabular}{rrrr}
+\toprule
+$K$ & AIC & BIC & Components below 5\%\\
+\midrule
+1 & 484.83 & 489.65 & 0\\
+2 & 450.39 & 462.42 & 0\\
+3 & 422.96 & 442.22 & 1\\
+4 & 420.69 & 447.16 & 0\\
+5 & 408.94 & 442.63 & 2\\
+6 & 399.18 & 440.10 & 3\\
+7 & 404.92 & 453.05 & 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{report_assets/velocity_mixtures.pdf}
+\caption{Observed velocity distribution and fitted three- and six-component mixture densities. Narrow peaks in the six-component fit illustrate how a lower BIC can be obtained partly through very small components.}
+\end{figure}
+
+The exploratory 3D redshift-space GMM also selects six components under its best full-covariance BIC configuration. This is not independent confirmation: its radial coordinate is derived from the same measured velocity used in the primary 1D analysis. The 3D view is retained to explore representation effects, not to claim a physical 3D cluster solution.
+
+% ----------------------------------------------------------------------
+% Reliability assessment continues naturally from the baseline results page.
+\section{Reliability assessment}
+
+\subsection{Measurement uncertainty and assignments}
+
+The matched-budget experiment selects $K=6$ in 25 of 50 perturbations (50\%), $K=3$ in 18 (36\%), $K=5$ in six (12\%) and $K=7$ in one (2\%). Thus the baseline winner remains common, but the preferred order is not fixed under the stated measurement-error model. Membership agreement is high: mean ARI is 1.000 for $K=3$ and 0.985 for $K=6$ (the minimum $K=6$ ARI is 0.866). Model-order stability and assignment stability therefore tell different stories.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{report_assets/measurement_error_frequency.pdf}
+\caption{BIC-selected component count across 50 velocity-error perturbations. Every candidate order used 30 EM initialisations.}
+\end{figure}
+
+\subsection{Regularisation, provenance and survey design}
+
+The covariance-floor sweep selects $K=6$ at equivalent scales of 1, 10 and 25 km s$^{-1}$, then selects $K=3$ at 40 km s$^{-1}$ and above. Catalogue provenance also changes the winner: the Roeder-82 version selects six components, the full 83-row catalogue selects seven, and the alternate-value 82-row variant selects three. These changes are consequential relative to the small baseline BIC gap.
+
+\begin{table}[H]
+\centering
+\small
+\caption{HDBSCAN sensitivity across the tested parameter grid.}
+\begin{tabular}{lrrr}
+\toprule
+Representation & Clusters & Noise fraction & AMI with fields\\
+\midrule
+Sky coordinates (2D control) & 2--7 & 0--26.5\% & 0.796--0.911\\
+Approx. redshift space (3D) & 2--8 & 2.4--37.3\% & $-0.005$--0.505\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.91\textwidth]{report_assets/spatial_controls.pdf}
+\caption{Sky-field geometry and an illustrative redshift-space projection. The strong sky-only AMI with field labels indicates that spatial clustering can recover the survey footprint.}
+\end{figure}
+
+\section{Conclusion}
+
+The project delivers a small, reproducible analyst-facing tool: validated catalogue ingestion, candidate GMM assignments, HDBSCAN representation controls, perturbation experiments, stability metrics and a self-contained explorer. The defensible conclusion is that the velocity sample is multimodal under the fitted models, while the exact number of populations remains weakly identified and sensitive to modelling and catalogue choices. The results do not establish that any component is a gravitationally bound system. Larger, more uniform surveys, a model of the selection function and stronger physical modelling would be needed before making that claim. The tool should be used to screen and interrogate candidate structure, not to certify cluster membership.
+
+\enlargethispage{3\baselineskip}
+\vspace{1pt}
+{\small\textbf{References}\par}
+{\footnotesize
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.1em]
+\item Postman, M., Huchra, J. P. \& Geller, M. J. (1986). Probes of large-scale structure in the Corona Borealis region. \emph{The Astronomical Journal}, 92, 1238--1247. \href{https://doi.org/10.1086/114257}{doi:10.1086/114257}.
+\item Roeder, K. (1990). Density estimation with confidence sets exemplified by superclusters and voids in the galaxies. \emph{Journal of the American Statistical Association}, 85(411), 617--624. \href{https://doi.org/10.1080/01621459.1990.10474918}{doi:10.1080/01621459.1990.10474918}.
+\item Venables, W. N. \& Ripley, B. D. (2002). \emph{Modern Applied Statistics with S}, 4th ed. Springer. MASS dataset documentation: \texttt{galaxies}.
+\item Schwarz, G. (1978). Estimating the dimension of a model. \emph{The Annals of Statistics}, 6(2), 461--464. \href{https://doi.org/10.1214/aos/1176344136}{doi:10.1214/aos/1176344136}.
+\item McLachlan, G. \& Peel, D. (2000). \emph{Finite Mixture Models}. Wiley.
+\item Campello, R. J. G. B., Moulavi, D. \& Sander, J. (2013). Density-based clustering based on hierarchical density estimates. In \emph{PAKDD}, 160--172.
+\end{enumerate}}
+
+\end{document}

@@ -1,0 +1,124 @@
+{
+  "validation": {
+    "status": "passed",
+    "row_count": 83,
+    "unique_catalogue_ids": 83,
+    "roeder_subset_count": 82,
+    "survey_field_count": 6,
+    "missing_values_by_required_column": {
+      "catalogue_id": 0,
+      "dec_b1950": 0,
+      "is_roeder_82": 0,
+      "ra_b1950": 0,
+      "survey_field": 0,
+      "velocity_error_km_s": 0,
+      "velocity_km_s": 0
+    },
+    "velocity_range_km_s": [
+      5607,
+      34279
+    ],
+    "quoted_error_range_km_s": [
+      24,
+      82
+    ],
+    "non_roeder_rows": 1,
+    "contains_5607_km_s_row": true,
+    "contains_26960_km_s_row": true,
+    "contains_26690_km_s_row": false,
+    "notes": [
+      "The full catalogue and the Roeder 82-object subset are kept distinct.",
+      "The 5,607 km/s row is retained in the full catalogue but excluded from the Roeder subset when flagged accordingly.",
+      "The 26,960/26,690 km/s transcription issue is recorded as a provenance check, not silently corrected."
+    ]
+  },
+  "one_dimensional_gmm": {
+    "bic_selected_k": 6,
+    "best_bic": 440.0972273643423,
+    "runner_up_k": 3,
+    "bic_gap_best_vs_runner_up": 2.1204869102949715,
+    "components_below_5pct": 3,
+    "approx_effective_counts_of_small_components": [
+      3.0,
+      2.0,
+      2.0
+    ],
+    "interpretation": "The BIC winner has only a modest advantage over competing orders; it is a statistical density description, not proof of gravitationally bound structures."
+  },
+  "measurement_error": {
+    "selection_frequency_by_k": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.36,
+      "4": 0.0,
+      "5": 0.12,
+      "6": 0.5,
+      "7": 0.02
+    },
+    "runs": 50,
+    "gmm_restarts_per_fit": 30,
+    "interpretation": "Empirical selection frequencies under the specified Gaussian perturbation model and fixed optimiser budget; these are not posterior probabilities.",
+    "membership_ari_summary_for_k3_k6": {
+      "3": {
+        "mean": 1.0,
+        "median": 1.0,
+        "q10": 1.0,
+        "q90": 1.0
+      },
+      "6": {
+        "mean": 0.9852915723958731,
+        "median": 1.0,
+        "q10": 0.955448033518043,
+        "q90": 1.0
+      }
+    }
+  },
+  "catalogue_provenance_sensitivity": {
+    "Known_typo_82": {
+      "n_observations": 82,
+      "bic_selected_k": 3,
+      "best_bic": 441.61220990847966
+    },
+    "Postman_83": {
+      "n_observations": 83,
+      "bic_selected_k": 7,
+      "best_bic": 452.3963063606394
+    },
+    "Roeder_82": {
+      "n_observations": 82,
+      "bic_selected_k": 6,
+      "best_bic": 440.0972273643423
+    }
+  },
+  "covariance_regularization_sensitivity": {
+    "1": 6,
+    "10": 6,
+    "25": 6,
+    "40": 3,
+    "50": 3,
+    "80": 3,
+    "100": 3
+  },
+  "hdbscan_sampling_design_control": {
+    "sky_2d_ami_with_field_range": [
+      0.7955075964031009,
+      0.9111432221861773
+    ],
+    "redshift_3d_ami_with_field_range": [
+      -0.004879814307637271,
+      0.5050736642601927
+    ]
+  },
+  "three_dimensional_gmm": {
+    "bic_selected_k": 6,
+    "bic_selected_covariance_type": "full",
+    "best_bic": 1762.4281371488873,
+    "interpretation": "Exploratory redshift-space analysis; the radial coordinate is derived from the same velocity used in the 1D analysis."
+  },
+  "scientific_guardrails": [
+    "Approximate redshift-space coordinates are not true real-space positions.",
+    "Peculiar velocities and heliocentric-frame effects are not corrected.",
+    "Survey-field labels describe observational sampling and are not ground-truth physical classes.",
+    "The catalogue is small (83 objects; 82 in the Roeder subset), so model order and memberships may be fragile."
+  ]
+}

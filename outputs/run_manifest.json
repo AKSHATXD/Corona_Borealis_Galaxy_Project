@@ -1,0 +1,48 @@
+{
+  "pipeline_name": "corona_borealis_population_reliability_notebook",
+  "pipeline_version": "1.0.0",
+  "input_file": "data/corona_borealis_unfilled_83.csv",
+  "input_sha256": "bed85bc30be4da7f9f90e019d8bc38823b1d18346602d5dbeecb8374beb64b32",
+  "random_seed": 42,
+  "measurement_error_runs": 50,
+  "gmm_restarts_baseline_1d": 30,
+  "gmm_restarts_per_measurement_error_draw": 30,
+  "gmm_max_iter": 100,
+  "gmm_tol_measurement_error": 0.001,
+  "gmm_initialization": "k-means++",
+  "cosmology": {
+    "H0_km_s_Mpc": 70.0,
+    "Omega_m": 0.3
+  },
+  "software": {
+    "python": "3.12.10",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.9.0",
+    "matplotlib": "3.11.1"
+  },
+  "note": "All 350 perturbed GMM fits converged within the 100-iteration cap; baseline and perturbation models both used 30 initialisations.",
+  "output_files": [
+    "catalogue_with_derived_coordinates.csv",
+    "gmm_1d_candidate_assignments.csv",
+    "gmm_1d_component_diagnostics.csv",
+    "gmm_1d_model_selection.csv",
+    "gmm_3d_model_selection.csv",
+    "hdbscan_labels_all_configs.csv",
+    "hdbscan_sensitivity.csv",
+    "measurement_error_bic_by_run_and_k.csv",
+    "measurement_error_model_order.png",
+    "measurement_error_selection_frequency.csv",
+    "membership_stability_k3_k6.csv",
+    "pipeline_summary.json",
+    "pipeline_summary.md",
+    "provenance_sensitivity_all_k.csv",
+    "provenance_sensitivity_selected_k.csv",
+    "regularization_sensitivity.csv",
+    "run_manifest.json",
+    "spatial_diagnostics.png",
+    "validation_report.json",
+    "velocity_gmm.png"
+  ]
+}

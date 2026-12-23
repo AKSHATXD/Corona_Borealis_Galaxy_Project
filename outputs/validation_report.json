@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "row_count": 83,
+  "unique_catalogue_ids": 83,
+  "roeder_subset_count": 82,
+  "survey_field_count": 6,
+  "missing_values_by_required_column": {
+    "catalogue_id": 0,
+    "dec_b1950": 0,
+    "is_roeder_82": 0,
+    "ra_b1950": 0,
+    "survey_field": 0,
+    "velocity_error_km_s": 0,
+    "velocity_km_s": 0
+  },
+  "velocity_range_km_s": [
+    5607,
+    34279
+  ],
+  "quoted_error_range_km_s": [
+    24,
+    82
+  ],
+  "non_roeder_rows": 1,
+  "contains_5607_km_s_row": true,
+  "contains_26960_km_s_row": true,
+  "contains_26690_km_s_row": false,
+  "notes": [
+    "The full catalogue and the Roeder 82-object subset are kept distinct.",
+    "The 5,607 km/s row is retained in the full catalogue but excluded from the Roeder subset when flagged accordingly.",
+    "The 26,960/26,690 km/s transcription issue is recorded as a provenance check, not silently corrected."
+  ]
+}
