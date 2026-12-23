@@ -9,7 +9,7 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{enumitem}
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=blue]{hyperref}
 \usepackage{titlesec}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{2.4pt}
@@ -39,9 +39,9 @@
 \vspace{1.7cm}
 \noindent\rule{\textwidth}{0.7pt}\par
 \vspace{0.25cm}
-{\LARGE\bfseries A Reproducible Pipeline for\par}
+{\LARGE\bfseries Clusters in the Cosmos?\par}
 \vspace{0.08cm}
-{\LARGE\bfseries Galaxy Population Discovery\par}
+{\Large\bfseries A Reproducible Galaxy Population Pipeline\par}
 \vspace{0.18cm}
 {\large Reliability assessment on the Corona Borealis survey\par}
 \vspace{0.25cm}
@@ -56,13 +56,13 @@
 \noindent\textbf{Abstract.} Unsupervised learning can always partition a catalogue, but a fitted partition is not necessarily a reliable description of the underlying galaxy population. This project builds a reproducible decision-support pipeline for the 83-object unfilled Corona Borealis survey. Gaussian mixture models (GMMs) analyse the 82-velocity Roeder subset, while HDBSCAN explores sky and approximate redshift-space representations. The six-component GMM has the lowest baseline BIC (440.10), but its advantage over three components is only 2.12 points and three components have effective support of roughly two or three galaxies. Across 50 measurement-error perturbations with a matched 30-start EM budget, six components are selected in 50\% of runs and three in 36\%. Covariance regularisation and catalogue provenance also change the preferred order. Sky-only clustering closely follows survey-field labels, exposing a sampling-design effect. The deliverable is therefore a reliability-assessment tool for candidate statistical groupings, not a classifier of gravitationally bound clusters.
 
 \vspace{0.18cm}
-{\color{red!75!black}\noindent\textbf{AI disclosure:} Research and coding: AI-assisted source discovery, reference verification, implementation and debugging. Analysis: AI-assisted diagnostic checks and interpretation. Report: AI-assisted drafting, formatting and paraphrasing. The student reviewed the notebook, data and results and takes responsibility for the final methodology, interpretations and conclusions.\par}
+{\color{red!75!black}\noindent\textbf{AI disclosure:} Research and coding: AI-assisted source discovery, reference verification, implementation and debugging. Analysis: AI-assisted diagnostic checks and interpretation. Report: AI-assisted drafting, formatting and paraphrasing. I take responsibility for the final methodology, interpretations and conclusions.\par}
 \end{minipage}
 \vfill
 {\normalsize\bfseries Project artefacts\par}
 \vspace{0.12cm}
-{\ttfamily Galaxy\_Population\_Reliability.ipynb\par}
-{\ttfamily Galaxy\_Explorer.html\par}
+{\small\href{https://github.com/AKSHATXD/Corona_Borealis_Galaxy_Project}{\underline{GitHub repository and notebook}}\par}
+{\small\href{https://akshatxd.github.io/Corona_Borealis_Galaxy_Project/}{\underline{Live Galaxy Explorer}}\par}
 \vfill
 {\normalsize Academic Year 2026--2027\par}
 \vspace*{0.35cm}
@@ -140,7 +140,7 @@ HDBSCAN is swept over six minimum-cluster-size values (4, 5, 6, 8, 10 and 12) an
 % Page 3 of main report
 % ----------------------------------------------------------------------
 \clearpage
-\section{Baseline results}
+\section{Baseline results: the six-component temptation}
 
 The six-component 1D GMM attains the lowest baseline BIC (440.10). The three-component model is the runner-up at 442.22, a difference of only 2.12. This is a modest preference rather than a decisive separation. Three of the six fitted components have weights below 5\%, with approximate effective support of 3, 2 and 2 observations. The two smallest components are particularly narrow (standard deviations of approximately 43 and 18 km s$^{-1}$), so the extra mixture complexity may partly describe a handful of observations rather than well-supported populations.
 
@@ -209,21 +209,21 @@ Approx. redshift space (3D) & 2--8 & 2.4--37.3\% & $-0.005$--0.505\\
 \caption{Sky-field geometry and an illustrative redshift-space projection. The strong sky-only AMI with field labels indicates that spatial clustering can recover the survey footprint.}
 \end{figure}
 
-\section{Conclusion}
+\section{Conclusion: a map, not a verdict}
 
 The project delivers a small, reproducible analyst-facing tool: validated catalogue ingestion, candidate GMM assignments, HDBSCAN representation controls, perturbation experiments, stability metrics and a self-contained explorer. The defensible conclusion is that the velocity sample is multimodal under the fitted models, while the exact number of populations remains weakly identified and sensitive to modelling and catalogue choices. The results do not establish that any component is a gravitationally bound system. Larger, more uniform surveys, a model of the selection function and stronger physical modelling would be needed before making that claim. The tool should be used to screen and interrogate candidate structure, not to certify cluster membership.
 
 \enlargethispage{3\baselineskip}
 \vspace{1pt}
 {\small\textbf{References}\par}
-{\footnotesize
+{\footnotesize\raggedright
 \begin{enumerate}[label={[\arabic*]},leftmargin=2.1em]
 \item Postman, M., Huchra, J. P. \& Geller, M. J. (1986). Probes of large-scale structure in the Corona Borealis region. \emph{The Astronomical Journal}, 92, 1238--1247. \href{https://doi.org/10.1086/114257}{doi:10.1086/114257}.
 \item Roeder, K. (1990). Density estimation with confidence sets exemplified by superclusters and voids in the galaxies. \emph{Journal of the American Statistical Association}, 85(411), 617--624. \href{https://doi.org/10.1080/01621459.1990.10474918}{doi:10.1080/01621459.1990.10474918}.
-\item Venables, W. N. \& Ripley, B. D. (2002). \emph{Modern Applied Statistics with S}, 4th ed. Springer. MASS dataset documentation: \texttt{galaxies}.
+\item Venables, W. N. \& Ripley, B. D. (2002). \href{https://doi.org/10.1007/978-0-387-21706-2}{\emph{Modern Applied Statistics with S}}, 4th ed. Springer. \href{https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/galaxies.html}{MASS dataset documentation: \texttt{galaxies}}.
 \item Schwarz, G. (1978). Estimating the dimension of a model. \emph{The Annals of Statistics}, 6(2), 461--464. \href{https://doi.org/10.1214/aos/1176344136}{doi:10.1214/aos/1176344136}.
-\item McLachlan, G. \& Peel, D. (2000). \emph{Finite Mixture Models}. Wiley.
-\item Campello, R. J. G. B., Moulavi, D. \& Sander, J. (2013). Density-based clustering based on hierarchical density estimates. In \emph{PAKDD}, 160--172.
+\item McLachlan, G. \& Peel, D. (2000). \href{https://doi.org/10.1002/0471721182}{\emph{Finite Mixture Models}}. Wiley.
+\item Campello, R. J. G. B., Moulavi, D. \& Sander, J. (2013). Density-based clustering based on hierarchical density estimates. In \emph{PAKDD}, 160--172. \href{https://doi.org/10.1007/978-3-642-37456-2_14}{DOI}.
 \end{enumerate}}
 
 \end{document}
