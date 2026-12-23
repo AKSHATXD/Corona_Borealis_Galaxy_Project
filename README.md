@@ -1,4 +1,4 @@
-# Galaxy Population Discovery — Corona Borealis
+# Galaxy Population Discovery: Corona Borealis
 
 A reproducible unsupervised-learning study of candidate galaxy populations in the Corona Borealis survey. The project focuses on **when clustering results are useful and when they are fragile**, rather than claiming that statistical components are confirmed physical galaxy groups.
 
