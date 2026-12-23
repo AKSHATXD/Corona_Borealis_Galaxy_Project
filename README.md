@@ -49,4 +49,4 @@ The input is the Corona Borealis galaxy catalogue associated with the work of Po
 
 ## AI-use declaration
 
-Research and coding: AI-assisted source discovery, reference verification, implementation and debugging. Analysis: AI-assisted diagnostic checks and interpretation. Report: AI-assisted drafting, formatting and paraphrasing. The student reviewed the notebook, data and results and takes responsibility for the final methodology, interpretations and conclusions.
+Research and coding: AI-assisted source discovery, reference verification, implementation and debugging. Analysis: AI-assisted diagnostic checks and interpretation. Report: AI-assisted drafting, formatting and paraphrasing. I take responsibility for the final methodology, interpretations and conclusions.
